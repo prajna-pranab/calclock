@@ -6,6 +6,22 @@
  * by Swami Prajna Pranab with input from Litmus A Freeman, code review and assistance from Claude AI
  * 1st version: Leo 13,517
  *
+ * version 1.2.8: 30 Scorpio♏ 13527	 -- Tweak's label standardisation
+ 										(his 19-Nov spec via Prajna): Show menu
+ 										renames — "Date Heading" → "UCÇ Date
+ 										Heading", "Heading days" → "UCÇ Day
+ 										Name", "Deek Symbol" → "Day of Decan
+ 										Planet Symbol", "V.R.P." → "Variable
+ 										Rate of Precession", "Gregorian Date
+ 										Sub Header" → "Gregorian Date Sub
+ 										Heading"; Gregorian pair reordered
+ 										(Sub Heading above Day Name) with an
+ 										empty line between the UCÇ and
+ 										Gregorian heading families. Two new
+ 										year toggles (UCÇ/Gregorian Year
+ 										Number), heading-vs-graphics layout,
+ 										and Çync Lite mode await spec
+ 										answers before digging.
  * version 1.2.7: 28 Libra♎ 13527	 -- Tweak's two asks (his TG, 17-Oct)
  										+ Prajna's review fixes (18-Oct): (a) the Jump-to
  										festival options carry their zodiac symbol in
@@ -185,7 +201,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.7',
+	const VERSION = '1.2.8',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
