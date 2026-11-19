@@ -65,7 +65,17 @@
  										inside the frame; 'loaded' added to
  										clockbox at imagesReady,
  										border-box keeps the geometry;
- 										byte-nudge 1.2.8c.
+ 										byte-nudge 1.2.8c. (h) Freeman's
+ 										Lite one-line ruling: the UCÇ
+ 										heading auto-fits to the largest
+ 										size that fills the frame width
+ 										without wrapping (grow or shrink),
+ 										smeg follows at exactly 1/1.5 and
+ 										the pair scales down together if
+ 										the smeg line would overflow;
+ 										re-fits on every heading rewrite,
+ 										lite toggle and window resize;
+ 										byte-nudge 1.2.8d.
  * version 1.2.7: 28 Libra♎ 13527	 -- Tweak's two asks (his TG, 17-Oct)
  										+ Prajna's review fixes (18-Oct): (a) the Jump-to
  										festival options carry their zodiac symbol in
@@ -245,7 +255,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.8c',
+	const VERSION = '1.2.8d',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
@@ -549,6 +559,8 @@
 		// face skip +/- buttons (feature request: Andy Zen Pagan, Holistic Radio; Tweak)
 		Id('skipBack').addEventListener('click', goBack);
 		Id('skipFwd').addEventListener('click', goFwd);
+		// Lite headings re-fit on window resize (1.2.8d)
+		window.addEventListener('resize', () => fitLiteHeadings());
 		// face Today button + step chip (1.2.4, his spec: Today beside the
 		// skip buttons; the current skip size shown beneath, click to cycle)
 		Id('skipToday').addEventListener('click', setToday);
@@ -883,6 +895,36 @@
 		redraw();
 	}
 
+	// One-line auto-fit for the Lite heading pair (Freeman, 19-Nov:
+	// "the largest it can be to fit ... WITHOUT wrapping onto a new
+	// line"): the UCÇ heading fills the frame width — grow or shrink —
+	// smeg follows at exactly 1/1.5, and if the smeg line would
+	// overflow the pair scales down together so the proportion never
+	// breaks. Outside Lite the inline sizes clear to the stylesheet.
+	const fitLiteHeadings = () => {
+		const box = Id('clockbox');
+		const h = Id('dateHeading');
+		const f = Id('dateFooter');
+		if (!box.classList.contains('lite')) {
+			h.style.fontSize = '';
+			f.style.fontSize = '';
+			return;
+		}
+		if (!h.textContent) return;
+		h.style.fontSize = '';		// stylesheet base (2.4rem)
+		const base = parseFloat(getComputedStyle(h).fontSize);
+		const avail = box.clientWidth - 6;	// frame border + safety
+		if (!avail || !base) return;
+		let px = Math.max(10, Math.round(base * avail / Math.max(1, h.offsetWidth)));
+		h.style.fontSize = px + 'px';
+		f.style.fontSize = Math.round(px / 1.5) + 'px';
+		if (f.offsetWidth > avail) {		// smeg holds its line too
+			px = Math.max(10, Math.floor(px * avail / f.offsetWidth));
+			h.style.fontSize = px + 'px';
+			f.style.fontSize = Math.round(px / 1.5) + 'px';
+		}
+	};
+
 	// Çync Lite (Tweak, 19-Nov): snapshot every Show switch, cut to
 	// centred headings only, restore the exact prior state on exit
 	// (his ruling: "back to how they left the settings before lite")
@@ -901,6 +943,7 @@
 				});
 			Id('ctl_dateHead').checked = true; // the headings are the point
 			Id('clockbox').classList.add('lite');
+			fitLiteHeadings();
 		} else if (litePre) {
 			for (const [id, v] of Object.entries(litePre)) {
 				const el = Id(id);
@@ -908,6 +951,7 @@
 			}
 			litePre = null;
 			Id('clockbox').classList.remove('lite');
+			fitLiteHeadings();
 		}
 	}
 
@@ -1789,6 +1833,9 @@
 			Id('dateFooter').innerHTML = parts.join(' · ');
 			Id('dateFooter').style.display = 'block';
 		} else Id('dateFooter').style.display = 'none';
+
+		// Lite one-line fit (1.2.8d): re-fit after every heading rewrite
+		fitLiteHeadings();
 
 		// show or hide the skip +/- buttons (single rule: follows the
 		// option and tucks away while the menu is open)

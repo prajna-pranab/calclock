@@ -526,13 +526,19 @@ a {
 }
 /* Lite mode heading pair (Freeman, 19-Nov): smeg moves UP to sit
    directly under the UCÇ date, both fonts up, same 1.2 : 0.8 = 1.5
-   proportion kept (2.4 : 1.6) */
+   proportion kept — sizes then auto-fit one line in JS (1.2.8d) */
+#clockbox.lite #dateHeading,
+#clockbox.lite #dateFooter {
+	display: inline-block;
+	width: auto;
+	white-space: nowrap;
+	text-align: center;
+}
 #clockbox.lite #dateHeading {
 	font-size: 2.4rem;
 }
 #clockbox.lite #dateFooter {
 	position: static;
-	width: 100%;
 	margin: .3rem 0 0;
 	bottom: auto;
 	font-size: 1.6rem;
