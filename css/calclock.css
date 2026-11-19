@@ -248,10 +248,14 @@ a {
 /* Gregorian footer (1.2.3, Tweak) — the heading's shadow: same orange,
    same bold, smaller and dimmer (his QC: don't leave it plain) */
 #dateFooter {
-	position: relative;
-	width: 60%;
-	top: .15rem;
-	margin: 0 auto;
+	/* Tweak, 19-Nov (his item 3): park the Gregorian sub heading at the
+	   window bottom, underneath the graphics — out of the face entirely */
+	position: absolute;
+	bottom: .2rem;
+	top: auto;
+	left: 0;
+	width: 100%;
+	margin: 0;
 	font-size: .8rem;
 	font-weight: bold;
 	color: orange;

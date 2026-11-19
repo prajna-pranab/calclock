@@ -32,7 +32,19 @@
  										previous state on exit. Still
  										awaiting spec: heading-vs-graphics
  										layout + bottom Gregorian sub
- 										heading (his item 3).
+ 										heading (his item 3). (e) Item 3
+ 										LANDED same day after his live QC:
+ 										canvas frozen at full 1100
+ 										coordinates — ring toggles no
+ 										longer crop-and-magnify the face
+ 										into the headings (radii are
+ 										absolute; the crop only clipped) —
+ 										and the Gregorian sub heading is
+ 										parked at the window bottom under
+ 										the graphics. Byte-nudged to
+ 										1.2.8a for the content change
+ 										(worker CACHED_VERSION lesson:
+ 										same-URL edits ride a new version).
  * version 1.2.7: 28 Libra♎ 13527	 -- Tweak's two asks (his TG, 17-Oct)
  										+ Prajna's review fixes (18-Oct): (a) the Jump-to
  										festival options carry their zodiac symbol in
@@ -212,7 +224,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.8',
+	const VERSION = '1.2.8a',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
@@ -1666,17 +1678,13 @@
 		// (restore() pops `heading` too, so the stack stays in step)
 		while (saveCount) restore();
 
-		// adjust canvas size if no Great Year or Sidereal rings
-		if (!options.sidRing) {
-			Id('clockCanvas').width = 520;
-			Id('clockCanvas').height = 520;
-		} else if (!options.gyRing) {
-			Id('clockCanvas').width = 870;
-			Id('clockCanvas').height = 870;
-		} else {
-			Id('clockCanvas').width = 1100;
-			Id('clockCanvas').height = 1100;
-		}
+		// canvas always draws in full 1100 coordinates (Tweak, 19-Nov:
+		// cropping to 520/870 when a ring is off magnified the face under
+		// the fixed 100%-width CSS and crowded the headings — the graphics
+		// now keep the same overall size in the window whatever the rings
+		// do; radii are absolute, so the crop only ever clipped)
+		Id('clockCanvas').width = 1100;
+		Id('clockCanvas').height = 1100;
 		
 		// save the context
 		save();
