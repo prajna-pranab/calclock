@@ -57,7 +57,15 @@
  										sub heading UP under the UCÇ date
  										centred, fonts 2.4 : 1.6 (same
  										1.5 proportion); byte-nudge
- 										1.2.8b.
+ 										1.2.8b. (g) Litty's frame request:
+ 										the border moved off the canvas
+ 										onto #clockbox — ALL page contents
+ 										(UCÇ heading, Gregorian sub
+ 										heading, tables, graphic) now sit
+ 										inside the frame; 'loaded' added to
+ 										clockbox at imagesReady,
+ 										border-box keeps the geometry;
+ 										byte-nudge 1.2.8c.
  * version 1.2.7: 28 Libra♎ 13527	 -- Tweak's two asks (his TG, 17-Oct)
  										+ Prajna's review fixes (18-Oct): (a) the Jump-to
  										festival options carry their zodiac symbol in
@@ -237,7 +245,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.8b',
+	const VERSION = '1.2.8c',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
@@ -581,7 +589,10 @@
 	const imagesReady = evt => {
 		if (earth.complete && zodiac.complete) {
 			Id('progress').style.display = 'none';
-			// add the canvas boarder and the trigram
+			// add the display frame and the trigram (1.2.8c: Litty's
+			// border request — the frame goes around ALL the page
+			// contents, headings included, not just the canvas)
+			Id('clockbox').classList.add('loaded');
 			Id('clockCanvas').classList.add('loaded');
 			// show or hide the trigram
 			if (!options.trigram) menuHandler.iconHide();

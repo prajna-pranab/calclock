@@ -142,8 +142,13 @@ a {
 	height: calc(100% - 4rem);
 	z-index: 2;
 }
-/* hide border until images loaded */
-#clockCanvas.loaded { border: 1px solid rgba(100, 100, 150, 0.8); }
+/* display frame (Litty, 19-Nov): the border wraps ALL the page contents
+   — UCÇ heading, Gregorian sub heading, tables, graphic — instead of
+   sitting on the canvas alone; border-box keeps the geometry exact */
+#clockbox.loaded {
+	border: 1px solid rgba(100, 100, 150, 0.8);
+	box-sizing: border-box;
+}
 /* trigram (menu button) */
 #trigram {
 	position: absolute;
