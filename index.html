@@ -9,10 +9,10 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 	<title>UCC Çync</title>
 	<!-- load libraries, manifest and stylesheets -->
-	<script src="js/timerlib.js?v=1.2.8d" type="text/javascript"></script>
-	<script src="js/UCClib.js?v=1.2.8d" type="text/javascript"></script>
+	<script src="js/timerlib.js?v=1.2.8e" type="text/javascript"></script>
+	<script src="js/UCClib.js?v=1.2.8e" type="text/javascript"></script>
 	<link rel="manifest" href="manifest.json" />
-	<link rel="stylesheet" href="css/calclock.css?v=1.2.8d" />
+	<link rel="stylesheet" href="css/calclock.css?v=1.2.8e" />
 	<link rel="shortcut icon" type="image/png" href="asset/images/ucc32ico.png" />
 	<link rel="apple-touch-icon-precomposed" href="asset/images/ucc512ico.png" />
 </head>
@@ -244,6 +244,13 @@
 							<span class="cbValue"></span>
 						</span>
 						Great Year Table
+					</label><br>
+					<label title="Show the festival line on the Year table? Turn off for clean screenshots (Tweak, Ed)">
+						<span class="chkbox">
+							<input type="checkbox" id='ctl_festLine' checked>
+							<span class="cbValue"></span>
+						</span>
+						Festival line
 					</label>
 				</div>
 				<div>
@@ -517,6 +524,6 @@
 			let myTimer = new timer(requestAnimationFrame(tick), 1000);
 	}());
 	</script>
-	<script src="js/calclock.js?v=1.2.8d" type="text/javascript" defer></script>
+	<script src="js/calclock.js?v=1.2.8e" type="text/javascript" defer></script>
 </body>
 </html>

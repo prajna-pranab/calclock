@@ -287,7 +287,11 @@ a {
 #dataBr {
 	position: absolute;
 	width: 33%;
-	top: 86%;
+	/* bottom-anchored (Ed, 19-Nov): content grows UP so the festival
+	   line always pins to the bottom-right corner of the table area
+	   instead of running under the frame */
+	top: auto;
+	bottom: 2%;
 	left: 65%;
 	font-size: .8rem;
 	text-align: right;
@@ -295,6 +299,9 @@ a {
 }
 #dataBl {
 	position: absolute;
+	/* explicit left (Ed, 19-Nov): auto-left centred this table inside
+	   Lite's flex box — pin it to where the block layout puts it */
+	left: 0;
 	width: 45%;
 	top: 89%;
 	font-size: .8rem;
@@ -306,7 +313,7 @@ a {
 	#dataTr, #dataBr, #dataBl { font-size: .4rem; }
 	#dataTr { top: 2%; }
 	#dataBl { top: 90%; }
-	#dataBr { top: 88%; }
+	#dataBr { bottom: 1%; }
 }
 /* menu/settings dialog */
 #controls {

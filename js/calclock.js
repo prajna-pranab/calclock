@@ -75,7 +75,21 @@
  										the smeg line would overflow;
  										re-fits on every heading rewrite,
  										lite toggle and window resize;
- 										byte-nudge 1.2.8d.
+ 										byte-nudge 1.2.8d. (i) Ed's
+ 										festival batch: Year table
+ 										bottom-anchored (grows UP) so the
+ 										festival line pins to the
+ 										bottom-right corner of its table
+ 										area instead of running under the
+ 										frame (the tropical-view "artefact");
+ 										new Show switch "Festival line"
+ 										(default on) hides it for clean
+ 										screenshots (table stays, trailing
+ 										br stripped); #dataBl gets an
+ 										explicit left:0 (auto-left had
+ 										centred the Great Year table inside
+ 										Lite's flex box); byte-nudge
+ 										1.2.8e.
  * version 1.2.7: 28 Libra♎ 13527	 -- Tweak's two asks (his TG, 17-Oct)
  										+ Prajna's review fixes (18-Oct): (a) the Jump-to
  										festival options carry their zodiac symbol in
@@ -255,7 +269,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.8d',
+	const VERSION = '1.2.8e',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
@@ -309,6 +323,7 @@
 			dataDay: Id('ctl_dataDay').checked,
 			dataYear: Id('ctl_dataYear').checked,
 			dataGY: Id('ctl_dataGY').checked,
+			festLine: Id('ctl_festLine').checked,
 			dateHead: Id('ctl_dateHead').checked,
 			headingDays: Id('ctl_headingDays').checked,
 			gregFooter: Id('ctl_gregFooter').checked,
@@ -347,6 +362,7 @@
 		Id('ctl_dataDay').checked = options.dataDay;
 		Id('ctl_dataYear').checked = options.dataYear;
 		Id('ctl_dataGY').checked = options.dataGY;
+		Id('ctl_festLine').checked = options.festLine !== false;
 		Id('ctl_dateHead').checked = options.dateHead;
 		Id('ctl_headingDays').checked = options.headingDays !== false;
 		Id('ctl_gregFooter').checked = options.gregFooter;
@@ -635,6 +651,7 @@
 		setDataDay: Id('ctl_dataDay'),
 		setDataYear: Id('ctl_dataYear'),
 		setDataGY: Id('ctl_dataGY'),
+		setFestLine: Id('ctl_festLine'),
 		setDateHead: Id('ctl_dateHead'),
 		setHeadingDays: Id('ctl_headingDays'),
 		setGregFooter: Id('ctl_gregFooter'),
@@ -749,6 +766,7 @@
 				this.setDataDay.removeEventListener('change', refresh);
 				this.setDataYear.removeEventListener('change', refresh);
 				this.setDataGY.removeEventListener('change', refresh);
+				this.setFestLine.removeEventListener('change', refresh);
 				this.setDateHead.removeEventListener('change', refresh);
 				this.setHeadingDays.removeEventListener('change', refresh);
 				this.setGregFooter.removeEventListener('change', refresh);
@@ -803,6 +821,7 @@
 				this.setDataDay.addEventListener('change', refresh);
 				this.setDataYear.addEventListener('change', refresh);
 				this.setDataGY.addEventListener('change', refresh);
+				this.setFestLine.addEventListener('change', refresh);
 				this.setDateHead.addEventListener('change', refresh);
 				this.setHeadingDays.addEventListener('change', refresh);
 				this.setGregFooter.addEventListener('change', refresh);
@@ -1860,7 +1879,7 @@
 		// line is the table's bottom line, but shows on its own whenever
 		// we are affirmatively in a festival — independent of the table's
 		// Show/Don't Show option
-		if (options.dataYear || today.festivalNumber) {
+		if (options.dataYear || ((options.festLine !== false) && today.festivalNumber)) {
 			// festival day-of counter (his spec, 12-Oct): [N] = which day
 			// of this festival — start picked by EPOCH days (year-1 fallback
 			// for the Ostara wrap), so intercalary and leap fall out free;
@@ -1873,13 +1892,18 @@
 					s = new UCCDate(today.year - 1, e.startTriad, e.startDay);
 				return ` [${today.days - s.days + 1}]`;
 			})() : '';
-			Id('dataBr').innerHTML = (options.dataYear ? `Quarter: ${today.quarter}<br>
+			const head = options.dataYear ? `Quarter: ${today.quarter}<br>
 				Triad No: ${today.triad}<br>
 				Decan No: ${today.deekNumber}<br>
-				Leap Year: ${(today.leapYear ? 'yes' : 'no')}<br>` : '') +
-				`Festival: ${today.festivalNumber ?
-					`<span class='festival'>${today.festivalSymbol} ${today.festival} - ${today.pagan}${fday}</span>` :
-					'no festival'}`;
+				Leap Year: ${(today.leapYear ? 'yes' : 'no')}<br>` : '';
+			const fest = `Festival: ${today.festivalNumber ?
+				`<span class='festival'>${today.festivalSymbol} ${today.festival} - ${today.pagan}${fday}</span>` :
+				'no festival'}`;
+			// festival-line toggle (Ed, 19-Nov, clean screenshots): off =
+			// table only, trailing <br> stripped; off + table off = hidden
+			Id('dataBr').innerHTML = (options.festLine !== false)
+				? head + fest
+				: head.replace(/<br>\s*$/, '');
 			Id('dataBr').style.display = 'block';
 		} else Id('dataBr').style.display = 'none';
 
@@ -2403,6 +2427,7 @@
 	    language: 0, stepDays: 10, jump: 0, dateFmt: 1,
 	    animate: false, reverse: false, yearStart: false,
 	    trigram: true, dataDay: true, dataYear: true, dataGY: true,
+	    festLine: true,
 	    dateHead: true, moon: false, dayMkr: true, dayNo: true,
 	    headingDays: true,
 	    skipBtns: true,
