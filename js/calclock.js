@@ -17,11 +17,22 @@
  										Heading"; Gregorian pair reordered
  										(Sub Heading above Day Name) with an
  										empty line between the UCÇ and
- 										Gregorian heading families. Two new
- 										year toggles (UCÇ/Gregorian Year
- 										Number), heading-vs-graphics layout,
- 										and Çync Lite mode await spec
- 										answers before digging.
+ 										Gregorian heading families. (c) Two
+ 										new Show switches — UCÇ Year Number
+ 										+ Gregorian Year Number — strip the
+ 										year out of the EXISTING format
+ 										strings when off (no new or
+ 										additional formats, his 19-Nov
+ 										ruling); defaults on, saved-state
+ 										compatible (missing key = on). (d)
+ 										Çync Lite: snapshot every Show
+ 										switch, cut to centred headings only
+ 										(canvas hidden, tables off, menu
+ 										button kept), restore the exact
+ 										previous state on exit. Still
+ 										awaiting spec: heading-vs-graphics
+ 										layout + bottom Gregorian sub
+ 										heading (his item 3).
  * version 1.2.7: 28 Libra♎ 13527	 -- Tweak's two asks (his TG, 17-Oct)
  										+ Prajna's review fixes (18-Oct): (a) the Jump-to
  										festival options carry their zodiac symbol in
@@ -259,6 +270,8 @@
 			headingDays: Id('ctl_headingDays').checked,
 			gregFooter: Id('ctl_gregFooter').checked,
 			gregDay: Id('ctl_gregDay').checked,
+			uccYear: Id('ctl_uccYear').checked,
+			gregYear: Id('ctl_gregYear').checked,
 			skipBtns: Id('ctl_skipBtns').checked,
 			moon: Id('ctl_moon').checked,
 			dayMkr: Id('ctl_dayMkr').checked,
@@ -295,6 +308,8 @@
 		Id('ctl_headingDays').checked = options.headingDays !== false;
 		Id('ctl_gregFooter').checked = options.gregFooter;
 		Id('ctl_gregDay').checked = options.gregDay;
+		Id('ctl_uccYear').checked = options.uccYear !== false;
+		Id('ctl_gregYear').checked = options.gregYear !== false;
 		Id('ctl_skipBtns').checked = options.skipBtns !== false;
 		Id('ctl_moon').checked = options.moon;
 		Id('ctl_dayMkr').checked = options.dayMkr;
@@ -576,6 +591,9 @@
 		setHeadingDays: Id('ctl_headingDays'),
 		setGregFooter: Id('ctl_gregFooter'),
 		setGregDay: Id('ctl_gregDay'),
+		setUccYear: Id('ctl_uccYear'),
+		setGregYear: Id('ctl_gregYear'),
+		setLite: Id('ctl_lite'),
 		setSkipBtns: Id('ctl_skipBtns'),
 		setMoon: Id('ctl_moon'),
 		setDayMkr: Id('ctl_dayMkr'),
@@ -687,6 +705,10 @@
 				this.setHeadingDays.removeEventListener('change', refresh);
 				this.setGregFooter.removeEventListener('change', refresh);
 				this.setGregDay.removeEventListener('change', refresh);
+				this.setUccYear.removeEventListener('change', refresh);
+				this.setGregYear.removeEventListener('change', refresh);
+				this.setLite.removeEventListener('change', liteToggle);
+				this.setLite.removeEventListener('change', refresh);
 				this.setSkipBtns.removeEventListener('change', refresh);
 				this.setMoon.removeEventListener('change', refresh);
 				this.setDayMkr.removeEventListener('change', refresh);
@@ -737,6 +759,10 @@
 				this.setHeadingDays.addEventListener('change', refresh);
 				this.setGregFooter.addEventListener('change', refresh);
 				this.setGregDay.addEventListener('change', refresh);
+				this.setUccYear.addEventListener('change', refresh);
+				this.setGregYear.addEventListener('change', refresh);
+				this.setLite.addEventListener('change', liteToggle);
+				this.setLite.addEventListener('change', refresh);
 				this.setSkipBtns.addEventListener('change', refresh);
 				this.setMoon.addEventListener('change', refresh);
 				this.setDayMkr.addEventListener('change', refresh);
@@ -819,6 +845,34 @@
 	// so we don't clobber the redraw() parameter with the event reference
 	this.refresh = evt => {
 		redraw();
+	}
+
+	// Çync Lite (Tweak, 19-Nov): snapshot every Show switch, cut to
+	// centred headings only, restore the exact prior state on exit
+	// (his ruling: "back to how they left the settings before lite")
+	let litePre = null;
+	this.liteToggle = evt => {
+		const keep = new Set(['ctl_lite', 'ctl_trigram', 'ctl_dateHead',
+			'ctl_headingDays', 'ctl_gregFooter', 'ctl_gregDay',
+			'ctl_uccYear', 'ctl_gregYear']);
+		if (Id('ctl_lite').checked) {
+			litePre = {};
+			document.querySelectorAll('#setShow input[type="checkbox"]')
+				.forEach(cb => {
+					if (cb.id === 'ctl_lite') return;
+					litePre[cb.id] = cb.checked;
+					if (!keep.has(cb.id)) cb.checked = false;
+				});
+			Id('ctl_dateHead').checked = true; // the headings are the point
+			Id('clockbox').classList.add('lite');
+		} else if (litePre) {
+			for (const [id, v] of Object.entries(litePre)) {
+				const el = Id(id);
+				if (el) el.checked = v;
+			}
+			litePre = null;
+			Id('clockbox').classList.remove('lite');
+		}
 	}
 
 	// cancel button clicked, close the settings dialog
@@ -1657,9 +1711,18 @@
 				}
 				return s.replace(/ +/g, ' · ');
 			};
+			let head = dotted(options.dateFmt);
+			// 1.2.8 (Tweak, 19-Nov): the year is its own switch — drop it
+			// from the format when off (dotted() meets parts at ·)
+			if (options.uccYear === false) {
+				const y = String(today.year);
+				const ps = head.split(' · ');
+				head = ps.length > 1 ? ps.filter(p => p !== y).join(' · ')
+					: head.replace(y, '');
+			}
 			Id('dateHeading').innerHTML = (options.headingDays !== false && today.deekDay)
-				? `${planetDay(today.deekDay)} · ${dotted(options.dateFmt)}`
-				: dotted(options.dateFmt);
+				? `${planetDay(today.deekDay)} · ${head}`
+				: head;
 			Id('dateHeading').style.display = 'block';
 		} else Id('dateHeading').style.display = 'none';
 
@@ -1673,7 +1736,17 @@
 		if (options.dateHead && (options.gregFooter || options.gregDay)) {
 			const parts = [];
 			if (options.gregDay) parts.push(WEEKDAYS[today.utcDate.getUTCDay()]);
-			if (options.gregFooter) parts.push(CE_FMT[options.dateFmt || 1](today.utcDate));
+			if (options.gregFooter) {
+				let g = CE_FMT[options.dateFmt || 1](today.utcDate);
+				// 1.2.8 (Tweak): the Gregorian year has its own switch too
+				if (options.gregYear === false) {
+					const y = String(today.utcDate.getUTCFullYear());
+					const ps = g.split(' · ');
+					g = ps.length > 1 ? ps.filter(p => p !== y).join(' · ')
+						: g.replace(y, '');
+				}
+				parts.push(g);
+			}
 			Id('dateFooter').innerHTML = parts.join(' · ');
 			Id('dateFooter').style.display = 'block';
 		} else Id('dateFooter').style.display = 'none';
@@ -2250,7 +2323,7 @@
 	    deekSymb: true, ysf: false, sidRing: true, gysf: true,
 	    yearMkr: true, yearNum: true, gyRing: true, sandhis: true,
 	    vrp: true, helio: false, constMarkers: false, gregFooter: false,
-	    gregDay: false,
+	    gregDay: false, uccYear: true, gregYear: true,
 	    installed: false
 	});
 		// update options from local storage if they've been saved

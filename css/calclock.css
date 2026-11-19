@@ -499,3 +499,13 @@ a {
 #a2hsBanner > button {
 	font-size: 1rem;
 }
+/* Çync Lite (Tweak, 19-Nov): headings only, centred, graphics hidden */
+#clockbox.lite #clockCanvas {
+	display: none;
+}
+#clockbox.lite {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}
