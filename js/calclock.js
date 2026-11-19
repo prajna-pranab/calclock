@@ -45,6 +45,19 @@
  										1.2.8a for the content change
  										(worker CACHED_VERSION lesson:
  										same-URL edits ride a new version).
+ 										(f) Freeman's graphics ruling after
+ 										testing: crop-and-fill RESTORED —
+ 										rings-off zoom back (tropical/
+ 									_sidereal expand to the perimeter
+ 										again) — while the DISPLAY BOX got
+ 										fixed 2rem heading bands (square,
+ 										centred, calc(100% - 4rem)) so the
+ 										perimeter never impinges the
+ 										headings; Lite moves the Gregorian
+ 										sub heading UP under the UCÇ date
+ 										centred, fonts 2.4 : 1.6 (same
+ 										1.5 proportion); byte-nudge
+ 										1.2.8b.
  * version 1.2.7: 28 Libra♎ 13527	 -- Tweak's two asks (his TG, 17-Oct)
  										+ Prajna's review fixes (18-Oct): (a) the Jump-to
  										festival options carry their zodiac symbol in
@@ -224,7 +237,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.8a',
+	const VERSION = '1.2.8b',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
@@ -1678,13 +1691,20 @@
 		// (restore() pops `heading` too, so the stack stays in step)
 		while (saveCount) restore();
 
-		// canvas always draws in full 1100 coordinates (Tweak, 19-Nov:
-		// cropping to 520/870 when a ring is off magnified the face under
-		// the fixed 100%-width CSS and crowded the headings — the graphics
-		// now keep the same overall size in the window whatever the rings
-		// do; radii are absolute, so the crop only ever clipped)
-		Id('clockCanvas').width = 1100;
-		Id('clockCanvas').height = 1100;
+		// adjust canvas size if no Great Year or Sidereal rings — the
+		// crop makes the drawn face FILL the fixed display box (Tweak,
+		// 19-Nov: wanted; the box itself is what must not impinge on the
+		// headings — that band lives in #clockCanvas's CSS calc)
+		if (!options.sidRing) {
+			Id('clockCanvas').width = 520;
+			Id('clockCanvas').height = 520;
+		} else if (!options.gyRing) {
+			Id('clockCanvas').width = 870;
+			Id('clockCanvas').height = 870;
+		} else {
+			Id('clockCanvas').width = 1100;
+			Id('clockCanvas').height = 1100;
+		}
 		
 		// save the context
 		save();

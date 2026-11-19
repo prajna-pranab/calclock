@@ -130,10 +130,16 @@ a {
 }
 #clockCanvas {
 	display: block;
-	top: 0;
-	width: 100%;
-	height: 100%;
+	/* fixed graphical display space (Tweak, 19-Nov): square, centred,
+	   with 2rem bands so the outer perimeter never impinges the date
+	   headings — while the JS crop below keeps the drawn face FILLING
+	   this box (tropical+sidereal expand when the GY ring is off, etc.) */
 	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: calc(100% - 4rem);
+	height: calc(100% - 4rem);
 	z-index: 2;
 }
 /* hide border until images loaded */
@@ -512,4 +518,17 @@ a {
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
+}
+/* Lite mode heading pair (Freeman, 19-Nov): smeg moves UP to sit
+   directly under the UCÇ date, both fonts up, same 1.2 : 0.8 = 1.5
+   proportion kept (2.4 : 1.6) */
+#clockbox.lite #dateHeading {
+	font-size: 2.4rem;
+}
+#clockbox.lite #dateFooter {
+	position: static;
+	width: 100%;
+	margin: .3rem 0 0;
+	bottom: auto;
+	font-size: 1.6rem;
 }
