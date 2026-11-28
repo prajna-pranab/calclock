@@ -89,7 +89,200 @@
  										explicit left:0 (auto-left had
  										centred the Great Year table inside
  										Lite's flex box); byte-nudge
- 										1.2.8e.
+ 										1.2.8e. (j) Ed's scroll-bug field round (Firefox + Brave, both
+										Linux): the Show panel's fixed 22rem
+										height clipped its own tab content —
+										header + the 20.5rem list box +
+										padding overshoot it (measured 11px
+										cut at 96dpi: scrollbar end + last
+										row under the panel edge) — panel
+										raised to 23rem; byte-nudge 1.2.8f
+										(the list-height collapse on ring-off
+										did NOT reproduce headless at 96 or
+										192dpi — Ed's screenshot + scaling
+										details pending). (k) Round two, same day, from Litty's answer1
+										(panel much taller than the list):
+										#controls overflow hidden -> clip
+										(the hidden box was still program-
+										matically scrollable — scroll-into-
+										view on a near-clip toggle slid the
+										header under the top edge and only
+										a reload could bring it back) + the
+										192dpi tall panel now stretches the
+										tab and its list to fill (flex) —
+										no more empty blue; byte-nudge
+										1.2.8g. (l) Litty's sub-header
+										ruling: ctl_gregFooter is now the
+										master switch — off removes the
+										whole Gregorian sub-header line
+										(including the day name) whatever
+										ctl_gregDay says; it used to ride
+										along alone (1.2.6's either-toggle
+										design); byte-nudge 1.2.8h. (m)
+										Litty's one-line ruling for BOTH
+										modes: the UCÇ heading and Greg
+										sub heading are always one line
+										(nowrap + canvas string measure —
+										offsetWidth read the fixed box,
+										not the string), largest font that
+										fits; budget = the heading's own
+										half with the Day Table on, the
+										whole width (the table's space
+										released) with it off; the pair
+										keeps 1.2 : 0.8 and scales
+										together, so the · dots stay
+										readable across both systems;
+										byte-nudge 1.2.8i. (n) Litty's
+										regression report on i (Day Table
+										off: the heading walked out the
+										right of the window): the fit
+										sized the string to the full frame
+										correctly, but the old width:50%
+										box left-centred any line wider
+										than itself — heading box widened
+										to 100% of the frame so the
+										centred line has a box to centre
+										in; byte-nudge 1.2.8j. (o) Second-order fix from j's
+										widened heading: the full-width
+										date line (same z-index, later in
+										DOM) was covering #trigram and
+										swallowing the menu button's
+										clicks — trigram raised to
+										z-index 12; byte-nudge 1.2.8k. (p)
+										Release gate (Litty): with the
+										Menu Button ON the heading's
+										centred area starts where the
+										trigram ends (margin-left 3rem,
+										width calc(100% - 3rem)) so the
+										date line never impinges on the
+										button — centred inside that area,
+										start-in == end-in from its
+										borders; Menu Button OFF = the
+										entire width (his word, the k
+										behaviour); byte-nudge 1.2.8l. (q) Lite regression from l
+										(Litty, narrow viewport): the
+										non-lite menu-button styles
+										(margin-left/width) stayed inline
+										into Lite, so the offsetWidth
+										measure read the box instead of
+										the string and the fit grew the
+										line until it walked out of the
+										frame (379px over at 390px wide)
+										— Lite now clears both before
+										measuring; byte-nudge 1.2.8m. (r)
+										Phone ruling (Litty, Firefox
+										Android on a Galaxy S20e): with
+										the Day Table on, a sub-14px
+										single-line fit is unreadable —
+										instead wrap the Year Number to
+										a second line and bound the line
+										to the header space (menu zone →
+										65% of the frame) so it can
+										never overlap the table; wide
+										viewports keep the single line;
+										byte-nudge 1.2.8n. (s)
+										Litty's nine-point heading
+										spec (22-Nov, his phone): a
+										DEFINED heading area — the
+										bands are sized to the fitted
+										headings and the graphic fills
+										exactly what's left (the fixed
+										4rem inset and its dead gap
+										gone); DejaVu Sans Condensed on
+										the pair; centred between menu
+										button and day table with a
+										justify-left escape to the
+										menu/frame edge when settings
+										need the room (pad both ends,
+										shrink NEVER wrap — the
+										1.2.8n wrap retired by his
+										point 5); UCÇ/Greg size link
+										REMOVED — the sub heading fits
+										itself and rides ABOVE the
+										great-year/year tables when
+										they show; Greg sub always in
+										parentheses; Lite gains edge
+										padding; byte-nudge 1.2.8o.
+ * version 1.2.8p: 22-Nov — Lite persists (Prajna's word "it should
+ * 										be persisted"): currOptions carries lite + the litePre
+ * 										restore snapshot; setOptions re-applies checkbox, class
+ * 										and snapshot on boot (exit-restore also works when the
+ * 										snapshot is absent); defaultOptions gains lite:false.
+ * version 1.2.8q: 23-Nov — Prajna's first review pass (two points):
+ * 										(a) the big Gregorian line no longer clashes with the
+ * 										GY ring — back UNDER the UCÇ heading (in-flow, the
+ * 										headband includes it), smaller: fitted UCÇ ÷ 1.5,
+ * 										mirrored into the heading area, shrink never wrap (the
+ * 										1.2.8o above-the-tables ride retired; his bottom-of-
+ * 										page alternative noted, not built); (b) Lite's Show
+ * 										selections persist SEPARATELY (localStorage.calclockLite)
+ * 										— entry applies them when present (first entry keeps
+ * 										the headings-only default), exit captures BEFORE litePre
+ * 										restores, non-lite config stays in localStorage.calclock.
+ * 										byte-nudge 1.2.8q.
+ * version 1.2.8r: 23-Nov — Prajna's second pass (two fixes): (a)
+ * 										heading growth CAP at 2x base — short strings ("0 Cancer")
+ * 										were filling the area and rendering very big; (b)
+ * 										#skipBtns z11 -> z13 — the grown heading (same z, later
+ * 										in DOM) covered Back/Today and stole their clicks (+ always
+ * 										survived); buttons now win the stack, the heading keeps its
+ * 										copy-click everywhere else. byte-nudge 1.2.8r.
+ * version 1.2.8u: 26-Nov — Litty's two reports (msg:193 phone: "the
+ * 										heading is justifying to the right and overlapping the
+ * 										day table"; msg:194 desktop: "the heading isn't centred
+ * 										in the app frame — it is over to the left a bit when the
+ * 										day table is ON and over to the right a bit when the day
+ * 										table is OFF — can it be centred?"): (a) the pair CENTRES
+ * 										ON THE FRAME — the old box centred inside [menu … day-
+ * 										table edge], which lies left of frame centre with the
+ * 										table ON and right of it with the table OFF; exact
+ * 										centring whenever the centred band can carry the state's
+ * 										worst-case line at a readable size, else corridor-
+ * 										centred. (b) the 10px floor retired — centred nowrap
+ * 										overflow spills RIGHT-ONLY (LTR), so a floored line
+ * 										walked across the day table on phones; the box now HUGS
+ * 										its text and shrink-never-wrap is honest (floor 6, anti-
+ * 										degenerate only). (c) ONE size per state: the fit
+ * 										measures the year's WORST-case line (real UCCDate scan,
+ * 										cached per settings) so skipping days never resizes
+ * 										(1.2.8t's rule holds). (d) Y-aware fences — the skip row
+ * 										only fences a line whose band reaches it (it never did
+ * 										on phones; the always-on fence ate half the frame and
+ * 										forced the floor). (e) fit re-runs after setOptions on
+ * 										boot (the first draw saw pre-save checkboxes).
+ * version 1.2.8t: 25-Nov — Litty's skip-through report ("rather than
+ * 										maintaining a maximum fixed area size it is getting
+ * 										much bigger then smaller again if you skip through the
+ * 										days one at a time with the skip buttons. Often it is
+ * 										completely overlapping the day table when it is ON"):
+ * 										heading area FIXED at its maximum — the menu/frame
+ * 										edge to the day-table edge (65% line), never crossing
+ * 										it. The per-day fit retired: the justify escape to
+ * 										full width (its box lay over #dataTr on wide strings)
+ * 										and the 2x growth fill (short strings filled the area,
+ * 										the heading jumped big/small with every skip) are
+ * 										gone — font is BASE at most, shrink-never-wrap (a
+ * 										given string always draws the same size); the band is
+ * 										MEASURED AT BASE so the graphic stops breathing with
+ * 										each day's string. Litty's point-4 justify escape
+ * 										retired (shrink is the room-maker); one-line made
+ * 										explicit via nowrap. byte-nudge 1.2.8t.
+ * version 1.2.8v: 28-Nov — Litty's Lite QC (msg:198: the Smeg date
+ * 										sub heading is "going off to the right hand side, half
+ * 										outside the APP frame" in Lite; "let's just make it so
+ * 										that the smeg subheading can't be larger than the UCÇ
+ * 										heading"): (a) the Lite fit now clears the REST of the
+ * 										non-lite footer inline styles (width/marginLeft/
+ * 										textAlign) — the 1.2.8m heading-clear's missed sibling;
+ * 										stale non-lite values (armed by any non-lite fit in the
+ * 										same document, the pre-save first draw included) shoved
+ * 										the line right, half outside the frame (measured 140–288px
+ * 										over at 390px across boot/toggle/rotate paths); (b) the
+ * 										sub heading is never larger than the fitted UCÇ heading —
+ * 										Lite's 1.6rem base beat any heading fitted below it
+ * 										(measured 21–25.6px vs 19–22px over a 61-day sweep); the
+ * 										non-lite ÷1.5 want clamps to the heading too (its 8px
+ * 										floor could exceed a tiny fit). byte-nudge 1.2.8v.
  * version 1.2.7: 28 Libra♎ 13527	 -- Tweak's two asks (his TG, 17-Oct)
  										+ Prajna's review fixes (18-Oct): (a) the Jump-to
  										festival options carry their zodiac symbol in
@@ -269,7 +462,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.8e',
+	const VERSION = '1.2.8v',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
@@ -345,6 +538,8 @@
 			vrp: Id('ctl_vrp').checked,
 			helio: Id('ctl_helio').checked,
 			constMarkers: false,
+			lite: Id('ctl_lite').checked,
+			litePre: litePre,
 			installed: isInstalled
 		}
 	}
@@ -383,6 +578,12 @@
 		Id('ctl_sandhis').checked = options.sandhis;
 		Id('ctl_vrp').checked = options.vrp;
 		Id('ctl_helio').checked = options.helio;
+		Id('ctl_lite').checked = !!options.lite;
+		litePre = options.litePre || null;
+		if (options.lite) {
+			Id('clockbox').classList.add('lite');
+			fitLiteHeadings();
+		}
 		isInstalled = options.installed;
 	}
 
@@ -594,6 +795,9 @@
 			// the first draw may have labelled the step chip from the
 			// HTML defaults — re-sync now the saved state has landed
 			syncStepChip();
+			// 1.2.8u: same for the heading fit — the first draw sized
+			// from pre-save checkboxes
+			fitLiteHeadings();
 			// activate the menu listener
 			menuHandler.listen();
 			// enable click on UCC Date to copy to clipboard
@@ -687,6 +891,10 @@
 			Id('skipBtns').style.display =
 				options.skipBtns !== false &&
 				!this.menu.classList.contains('opened') ? 'flex' : 'none';
+			// 1.2.8s: the button column's visibility moves the heading
+			// area's left edge — re-fit so no line box ever sits over
+			// the buttons (the first post-load fit saw them tucked)
+			fitLiteHeadings();
 		},
 		iconRestore() {
 			this.trigram.classList.remove('removed');
@@ -920,28 +1128,254 @@
 	// smeg follows at exactly 1/1.5, and if the smeg line would
 	// overflow the pair scales down together so the proportion never
 	// breaks. Outside Lite the inline sizes clear to the stylesheet.
-	const fitLiteHeadings = () => {
+	// canvas string measure (1.2.8i): the non-lite boxes are fixed
+	// width (heading 50%, footer 100%), so offsetWidth would read the
+	// BOX, not the string — measure the string itself
+	const textW = (el, px, str) => {
+		const cs = getComputedStyle(el);
+		const c = textW._c || (textW._c =
+			document.createElement('canvas').getContext('2d'));
+		c.font = `${cs.fontStyle} ${cs.fontWeight} ${px}px ${cs.fontFamily}`;
+		return c.measureText(str !== undefined ? str : (el.textContent || ' ')).width;
+	};
+
+	// heading/footer string builders (1.2.8u: extracted from
+	// drawCalendar so the fit can measure the year's WORST-case
+	// lines — one size per state, every line frame-centred)
+	const dotted = (today, fmt) => {
+		const dateStrs = [today.full, today.long, today.medium,
+			today.short, today.sortable];
+		const s = dateStrs[fmt];
+		if (fmt === 4) return s.replace(/\./g, ' · ');
+		if (fmt === 2 || fmt === 3) {
+			const m = s.match(/^(\d*)([^\d\s]+)(\d+)$/);
+			if (m) return (m[1] ? m[1] + ' · ' : '') + m[2] + ' · ' + m[3];
+			return s; // intercalary odd forms pass through untouched
+		}
+		return s.replace(/ +/g, ' · ');
+	};
+	const dropYear = (s, y) => {
+		const ps = s.split(' · ');
+		return ps.length > 1 ? ps.filter(p => p !== y).join(' · ')
+			: s.replace(y, '');
+	};
+	const headStr = (today, opt) => {
+		let head = dotted(today, opt.dateFmt);
+		// 1.2.8 (Tweak, 19-Nov): the year is its own switch — drop it
+		// from the format when off (dotted() meets parts at ·)
+		if (opt.uccYear === false) head = dropYear(head, String(today.year));
+		return (opt.headingDays !== false && today.deekDay)
+			? `${planetDay(today.deekDay)} · ${head}`
+			: head;
+	};
+	const footStr = (today, opt) => {
+		// 1.2.8h (Litty, 20-Nov): the sub-header switch is the MASTER
+		const parts = [];
+		if (opt.gregDay) parts.push(WEEKDAYS[today.utcDate.getUTCDay()]);
+		let g = CE_FMT[opt.dateFmt || 1](today.utcDate);
+		// 1.2.8 (Tweak): the Gregorian year has its own switch too
+		if (opt.gregYear === false)
+			g = dropYear(g, String(today.utcDate.getUTCFullYear()));
+		parts.push(g);
+		// 1.2.8o (Litty): the Greg sub heading is ALWAYS in parentheses
+		return '(' + parts.join(' · ') + ')';
+	};
+
+	// worst-case line widths for the current format (1.2.8u): the fit
+	// sizes to the year's widest line so ONE size holds across
+	// day-skips (1.2.8t's rule) while every line frame-centres — real
+	// UCCDate strings (intercalary forms included), cached per
+	// settings + base fonts
+	let worstCache = null;
+	const worstWidths = (opt, hbase, fbase) => {
+		const sig = [opt.dateFmt, opt.headingDays, opt.uccYear,
+			opt.gregFooter, opt.gregDay, opt.gregYear,
+			hbase, fbase].join(',');
+		if (worstCache && worstCache.sig === sig) return worstCache;
+		const hEl = Id('dateHeading'), fEl = Id('dateFooter');
+		let hw = 0, fw = 0;
+		const y0 = currentDate.utcDate.getUTCFullYear();
+		let t = new UCCDate(Date.UTC(y0, 0, 1));
+		for (let i = 0; i < 367; i++) {
+			hw = Math.max(hw, textW(hEl, hbase, headStr(t, opt)));
+			if (opt.dateHead && opt.gregFooter)
+				fw = Math.max(fw, textW(fEl, fbase, footStr(t, opt)));
+			t = new UCCDate(t.utcDate.getTime() + 86400000);
+		}
+		worstCache = { sig, hw, fw };
+		return worstCache;
+	};
+
+	const fitLiteHeadings = (used) => {
 		const box = Id('clockbox');
 		const h = Id('dateHeading');
 		const f = Id('dateFooter');
 		if (!box.classList.contains('lite')) {
+			// 1.2.8o (Litty's nine-point spec, 22-Nov): a DEFINED
+			// heading area — bands sized to the fitted headings,
+			// graphic fills exactly what's left (the fixed 4rem
+			// inset and its dead gap are gone); centred between
+			// the menu button and the day table, justify-left
+			// escape to the menu/frame edge when the settings
+			// need the room, padding off every edge, shrink
+			// never wrap (the 1.2.8n wrap retired by his point
+			// 5); the Greg sub heading sizes itself (the 1.5
+			// link removed) and rides above the bottom tables
+			// when they show (his point 6).
+			const pad = 8;
 			h.style.fontSize = '';
 			f.style.fontSize = '';
+			h.style.marginLeft = '';
+			h.style.width = '';
+			h.style.textAlign = '';
+			f.style.bottom = '';
+			// 1.2.8t: one line ALWAYS — shrink-never-wrap (his point 5)
+			// made explicit; a rounding wrap would also double the
+			// measured band below
+			h.style.whiteSpace = 'nowrap';
+			f.style.whiteSpace = 'nowrap';
+			const triOn = Id('ctl_trigram').checked;
+			const dataOn = Id('ctl_dataDay').checked;
+			const W = box.clientWidth;
+			const bx = box.getBoundingClientRect().left;
+			const by = box.getBoundingClientRect().top;
+			const Rc = dataOn ? Math.round(W * 0.65) : W; // day-table edge
+			const base = parseFloat(getComputedStyle(h).fontSize);
+			const fShown = f.style.display !== 'none';
+			// one-line base heights, before any shrink
+			const bh = h.offsetHeight;
+			const bf = fShown ? f.offsetHeight : 0;
+			// 1.2.8u (Litty 25-Nov msgs 193/194): Y-aware fences — the
+			// menu button and the skip row only fence a line whose
+			// band actually reaches theirs (the heading never reaches
+			// the skip row; the always-on fence ate half the phone
+			// frame and forced the 10px floor that walked the line
+			// over the day table)
+			const yHit = (top, bot, el) => {
+				const r = el.getBoundingClientRect();
+				return top < r.bottom - by && bot > r.top - by;
+			};
+			const fence = (top, bot) => {
+				let L = 0;
+				const tg = Id('trigram');
+				if (triOn && tg && yHit(top, bot, tg))
+					L = Math.ceil(tg.getBoundingClientRect().right - bx) + 8;
+				const sb = Id('skipBtns');
+				if (sb && sb.style.display !== 'none' && sb.offsetWidth &&
+					yHit(top, bot, sb))
+					L = Math.max(L,
+						Math.ceil(sb.getBoundingClientRect().right - bx) + 8);
+				return L;
+			};
+			const opt = used || currOptions();
+			const ww = worstWidths(opt, base,
+				parseFloat(getComputedStyle(f).fontSize));
+			// place one line (1.2.8u): ONE size per state — fitted to
+			// the year's worst-case line so skipping days never
+			// resizes (1.2.8t's rule); frame-centred whenever the
+			// centred band can carry it at a readable size (his
+			// msg:194), else corridor-centred; the box HUGS the text
+			// so centred nowrap overflow (which spills RIGHT-ONLY,
+			// LTR) can never reach the day table (his msg:193)
+			const place = (el, top, bot, wantPx, minPx, sworst) => {
+				if (!el.textContent || el.style.display === 'none' ||
+					!wantPx || !W) return;
+				const L = fence(top, bot);
+				const lo = L + pad, hi = Rc - pad;
+				const area = Math.max(40, hi - lo);
+				sworst = sworst || 1;
+				const bar = Math.min(10, wantPx);
+				const pxA = Math.min(wantPx, Math.max(minPx,
+					Math.floor(wantPx *
+						(2 * Math.min(W / 2 - lo, hi - W / 2)) / sworst)));
+				let px, left;
+				if (pxA >= bar) {
+					// exact frame centre (base at most)
+					px = pxA;
+					left = W / 2 - textW(el, px) / 2;
+				} else {
+					// frame centring would need unreadable text — keep
+					// the size honest and centre in the corridor
+					px = Math.min(wantPx, Math.max(minPx,
+						Math.floor(wantPx * area / sworst)));
+					left = lo + (area - textW(el, px)) / 2;
+				}
+				const tw = Math.ceil(textW(el, px));
+				el.style.fontSize = px + 'px';
+				el.style.marginLeft = Math.round(Math.min(Math.max(
+					left, lo), Math.max(lo, hi - tw))) + 'px';
+				el.style.width = tw + 'px';
+				el.style.textAlign = 'center';
+			};
+			place(h, h.offsetTop, h.offsetTop + bh, base, 6, ww.hw);
+			// Greg sub heading (1.2.8q, Prajna 23-Nov): smaller and
+			// directly under the UCÇ heading — the old 1/1.5
+			// proportion (fitted UCÇ ÷ 1.5), shrink-never-wrap in its
+			// own corridor
+			if (fShown) {
+				const hpx = parseFloat(h.style.fontSize) || base;
+				place(f, h.offsetTop + bh + 2,
+					h.offsetTop + bh + 2 + bf,
+					// 1.2.8v (Litty msg:198): never larger than the
+					// heading — the 8px floor must not beat a tiny fit
+					Math.min(hpx, Math.max(8, Math.floor(hpx / 1.5))),
+					6, ww.fw);
+			}
+			// heading AREA (his point 1): bands hug what's actually
+			// there — the band includes the Greg line and the graphic
+			// takes the rest; 1.2.8t: heights read at BASE so the
+			// area holds its maximum instead of hugging each day's
+			// fitted text
+			box.style.setProperty('--headband',
+				Math.round(h.offsetTop + bh +
+					(fShown ? 2 + bf : 0) + 6) + 'px');
+			box.style.setProperty('--footband', '8px');
 			return;
 		}
 		if (!h.textContent) return;
 		h.style.fontSize = '';		// stylesheet base (2.4rem)
+		// 1.2.8m: also clear the non-lite area styles (the menu-button
+		// zone from 1.2.8l) — an inline width poisons the offsetWidth
+		// measure (it reads the box, not the string), so the lite fit
+		// grew the font until the line walked out of the frame
+		// (Litty's lite report, both viewports)
+		h.style.marginLeft = '';
+		h.style.width = '';
+		h.style.whiteSpace = '';
+		// 1.2.8o: clear the non-lite alignment too — an inline
+		// 'left' from the justify escape would beat lite's CSS
+		// centring (inline style wins)
+		h.style.textAlign = '';
+		// 1.2.8o: also clear the non-lite footer band position —
+		// lite's footer is static, an inline bottom would stick
+		f.style.bottom = '';
+		// 1.2.8t: clear the non-lite nowrap too — lite's CSS decides
+		f.style.whiteSpace = '';
+		// 1.2.8v (Litty msg:198): clear the REST of the non-lite footer
+		// styles too — the 1.2.8m heading-clear's missed sibling. A
+		// stale width/marginLeft/textAlign (armed by any non-lite fit
+		// in the same document, the pre-save first draw included)
+		// shoved the sub heading half outside the frame
+		f.style.marginLeft = '';
+		f.style.width = '';
+		f.style.textAlign = '';
 		const base = parseFloat(getComputedStyle(h).fontSize);
-		const avail = box.clientWidth - 6;	// frame border + safety
+		const avail = box.clientWidth - 16;	// edge padding (his point 9)
 		if (!avail || !base) return;
 		let px = Math.max(10, Math.round(base * avail / Math.max(1, h.offsetWidth)));
 		h.style.fontSize = px + 'px';
-		f.style.fontSize = Math.round(px / 1.5) + 'px';
-		if (f.offsetWidth > avail) {		// smeg holds its line too
-			px = Math.max(10, Math.floor(px * avail / f.offsetWidth));
-			h.style.fontSize = px + 'px';
-			f.style.fontSize = Math.round(px / 1.5) + 'px';
-		}
+		// Greg sub sizes itself now (his point 6 — no 1.5 link) — but
+		// never larger than the fitted UCÇ heading (1.2.8v, Litty
+		// msg:198: "the smeg subheading can't be larger than the UCÇ
+		// heading")
+		f.style.fontSize = '';
+		const fbase = parseFloat(getComputedStyle(f).fontSize);
+		if (!fbase) return;
+		const fw = textW(f, fbase);
+		let fpx = fbase;
+		if (fw > avail)
+			fpx = Math.max(8, Math.floor(fbase * avail / fw));
+		f.style.fontSize = Math.min(fpx, px) + 'px';
 	};
 
 	// Çync Lite (Tweak, 19-Nov): snapshot every Show switch, cut to
@@ -958,17 +1392,49 @@
 				.forEach(cb => {
 					if (cb.id === 'ctl_lite') return;
 					litePre[cb.id] = cb.checked;
-					if (!keep.has(cb.id)) cb.checked = false;
 				});
+			// Lite's Show selections persist SEPARATELY (1.2.8q,
+			// Prajna: "persist Lite config and non-lite config show
+			// selections") — first-ever entry keeps the headings-only
+			// default; every later entry restores what he chose in Lite
+			let liteSaved = null;
+			try {
+				liteSaved = localStorage.calclockLite ?
+					JSON.parse(localStorage.calclockLite) : null;
+			} catch (e) { liteSaved = null; }
+			if (liteSaved) {
+				for (const [id, v] of Object.entries(liteSaved)) {
+					const el = Id(id);
+					if (el) el.checked = v;
+				}
+			} else {
+				for (const id of Object.keys(litePre)) {
+					if (!keep.has(id)) {
+						const el = Id(id);
+						if (el) el.checked = false;
+					}
+				}
+			}
 			Id('ctl_dateHead').checked = true; // the headings are the point
 			Id('clockbox').classList.add('lite');
 			fitLiteHeadings();
-		} else if (litePre) {
-			for (const [id, v] of Object.entries(litePre)) {
-				const el = Id(id);
-				if (el) el.checked = v;
+		} else {
+			// capture Lite's Show selections BEFORE the pre-lite
+			// snapshot restores (1.2.8q) — this is what the next
+			// entry applies
+			const snap = {};
+			document.querySelectorAll('#setShow input[type="checkbox"]')
+				.forEach(cb => {
+					if (cb.id !== 'ctl_lite') snap[cb.id] = cb.checked;
+				});
+			localStorage.calclockLite = JSON.stringify(snap);
+			if (litePre) {
+				for (const [id, v] of Object.entries(litePre)) {
+					const el = Id(id);
+					if (el) el.checked = v;
+				}
+				litePre = null;
 			}
-			litePre = null;
 			Id('clockbox').classList.remove('lite');
 			fitLiteHeadings();
 		}
@@ -1800,31 +2266,7 @@
 		// write today's UCC Date (1.2.6, Tweak: planetary day name with
 		// its Day, and centre-dot separators across the whole date)
 		if (options.dateHead) {
-			let dateStrs = [today.full, today.long, today.medium, today.short, today.sortable];
-			// glued levels (medium/short) split at the symbol, sortable at
-			// its dots, spaced levels at spaces — every part meets at ·
-			const dotted = fmt => {
-				const s = dateStrs[fmt];
-				if (fmt === 4) return s.replace(/\./g, ' · ');
-				if (fmt === 2 || fmt === 3) {
-					const m = s.match(/^(\d*)([^\d\s]+)(\d+)$/);
-					if (m) return (m[1] ? m[1] + ' · ' : '') + m[2] + ' · ' + m[3];
-					return s; // intercalary odd forms pass through untouched
-				}
-				return s.replace(/ +/g, ' · ');
-			};
-			let head = dotted(options.dateFmt);
-			// 1.2.8 (Tweak, 19-Nov): the year is its own switch — drop it
-			// from the format when off (dotted() meets parts at ·)
-			if (options.uccYear === false) {
-				const y = String(today.year);
-				const ps = head.split(' · ');
-				head = ps.length > 1 ? ps.filter(p => p !== y).join(' · ')
-					: head.replace(y, '');
-			}
-			Id('dateHeading').innerHTML = (options.headingDays !== false && today.deekDay)
-				? `${planetDay(today.deekDay)} · ${head}`
-				: head;
+			Id('dateHeading').innerHTML = headStr(today, options);
 			Id('dateHeading').style.display = 'block';
 		} else Id('dateHeading').style.display = 'none';
 
@@ -1833,28 +2275,14 @@
 		syncStepChip();
 
 		// Gregorian Date Sub Header (1.2.6, Tweak: renamed from footer;
-		// weekday rides its own toggle whatever the UCÇ format — one line,
-		// centre-dot parts, shown when either toggle is on)
-		if (options.dateHead && (options.gregFooter || options.gregDay)) {
-			const parts = [];
-			if (options.gregDay) parts.push(WEEKDAYS[today.utcDate.getUTCDay()]);
-			if (options.gregFooter) {
-				let g = CE_FMT[options.dateFmt || 1](today.utcDate);
-				// 1.2.8 (Tweak): the Gregorian year has its own switch too
-				if (options.gregYear === false) {
-					const y = String(today.utcDate.getUTCFullYear());
-					const ps = g.split(' · ');
-					g = ps.length > 1 ? ps.filter(p => p !== y).join(' · ')
-						: g.replace(y, '');
-				}
-				parts.push(g);
-			}
-			Id('dateFooter').innerHTML = parts.join(' · ');
+		// one line, centre-dot parts). 1.2.8h (Litty, 20-Nov): the
+		// sub-header switch is the MASTER — off removes the whole
+		// line, day name included, whatever the day-name toggle says
+		// (it used to ride along alone when only day name was on).
+		if (options.dateHead && options.gregFooter) {
+			Id('dateFooter').innerHTML = footStr(today, options);
 			Id('dateFooter').style.display = 'block';
 		} else Id('dateFooter').style.display = 'none';
-
-		// Lite one-line fit (1.2.8d): re-fit after every heading rewrite
-		fitLiteHeadings();
 
 		// show or hide the skip +/- buttons (single rule: follows the
 		// option and tucks away while the menu is open)
@@ -1915,6 +2343,14 @@
 				${today.yuga}`;
 			Id('dataBl').style.display = 'block';
 		} else Id('dataBl').style.display = 'none';
+
+		// One-line fit + heading AREA (1.2.8o): re-fit after every
+		// heading rewrite — placed AFTER the data tables so the
+		// Greg sub heading's clearance reads their FINAL display
+		// state (fitting before them saw the previous draw's);
+		// 1.2.8u passes the draw's own options (the worst-case scan
+		// must see the format this draw used)
+		fitLiteHeadings(options);
 
 		// Write data to About tab
 		Id('swVersion').innerHTML = VERSION;
@@ -2435,6 +2871,7 @@
 	    yearMkr: true, yearNum: true, gyRing: true, sandhis: true,
 	    vrp: true, helio: false, constMarkers: false, gregFooter: false,
 	    gregDay: false, uccYear: true, gregYear: true,
+	    lite: false,
 	    installed: false
 	});
 		// update options from local storage if they've been saved

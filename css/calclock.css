@@ -127,19 +127,26 @@ a {
 	height: 100vmin;
 	position: relative;
 	margin: 0 auto;
+	/* Heading AREA (Litty, 22-Nov nine-point spec): JS sizes these
+	   bands to the fitted headings after every fit — the graphic
+	   fills exactly what's left, so there is no dead gap between
+	   the heading and the face, and no fixed 4rem inset shrinking
+	   the graphic on small screens */
+	--headband: 2rem;
+	--footband: 1.5rem;
 }
 #clockCanvas {
 	display: block;
-	/* fixed graphical display space (Tweak, 19-Nov): square, centred,
-	   with 2rem bands so the outer perimeter never impinges the date
-	   headings — while the JS crop below keeps the drawn face FILLING
-	   this box (tropical+sidereal expand when the GY ring is off, etc.) */
+	/* 1.2.8o: the face fills the space BETWEEN the heading bands —
+	   square, top-aligned under the UCÇ heading band, centred
+	   horizontally; the JS crop keeps the drawn face FILLING this
+	   box (tropical+sidereal expand when the GY ring is off, etc.) */
 	position: absolute;
 	left: 50%;
-	top: 50%;
-	transform: translate(-50%, -50%);
-	width: calc(100% - 4rem);
-	height: calc(100% - 4rem);
+	top: var(--headband);
+	transform: translateX(-50%);
+	width: calc(100% - var(--headband) - var(--footband));
+	height: calc(100% - var(--headband) - var(--footband));
 	z-index: 2;
 }
 /* display frame (Litty, 19-Nov): the border wraps ALL the page contents
@@ -156,7 +163,10 @@ a {
 	top: .5rem;
 	left: .5rem;
 	opacity: 0.8;
-	z-index: 11;
+	/* 1.2.8k: above the full-width heading (also z11, later in DOM)
+	   — the widened date line was covering the menu button and
+	   swallowing its clicks (Litty's round) */
+	z-index: 12;
 	display: none;
 }
 /* hide trigram until images loaded */
@@ -185,7 +195,11 @@ a {
 	position: absolute;
 	top: 2.55rem; /* half a button height below the bars */
 	left: .5rem;
-	z-index: 11;
+	/* 1.2.8r: above the headings (both z11, later in DOM — the grown
+	   date line was covering Back/Today and stealing their clicks,
+	   Prajna's 23-Nov report; buttons now win the stack, the heading
+	   keeps its copy-click everywhere else) */
+	z-index: 13;
 	display: none;
 	gap: .3rem;
 }
@@ -246,31 +260,48 @@ a {
 /* Date Heading */
 #dateHeading {
 	position: relative;
-	width: 50%;
+	/* 1.2.8j: full frame width — the fit (1.2.8i) sizes the string to
+	   the budget, but the old 50% box left-centred any line wider
+	   than itself and the heading walked out the right side of the
+	   window (Litty's report). Centering needs a box that fits. */
+	width: 100%;
 	top: .2rem;
-	margin: 0 auto;
+	margin: 0;
 	font-size: 1.2rem;
 	font-weight: bold;
+	/* 1.2.8o (Litty's spec): condensed face trial — DejaVu Sans
+	   Condensed first (ships on his and Litty's Linux boxes; the
+	   fallback chain keeps the old look where it's absent) */
+	font-family: 'DejaVu Sans Condensed', 'RobotoRegular', 'Droid Sans', sans-serif;
 	color: orange;
 	text-align: center;
+	/* 1.2.8i (Litty): one line ALWAYS — JS fits the largest font
+	   that keeps the string there (the · dots are the correspondence
+	   markers between the UCÇ and Gregorian lines) */
+	white-space: nowrap;
 	cursor: pointer;
 	z-index: 11;
 }
 /* Gregorian footer (1.2.3, Tweak) — the heading's shadow: same orange,
    same bold, smaller and dimmer (his QC: don't leave it plain) */
 #dateFooter {
-	/* Tweak, 19-Nov (his item 3): park the Gregorian sub heading at the
-	   window bottom, underneath the graphics — out of the face entirely */
-	position: absolute;
-	bottom: .2rem;
+	/* Prajna, 23-Nov (1.2.8q): back UNDER the UCÇ heading — the
+	   19-Nov bottom parking and the 1.2.8o above-the-tables ride both
+	   clashed with the GY ring; in-flow now, so it sits directly
+	   beneath the heading and the headband band includes it (JS
+	   sizes it to fitted UCÇ ÷ 1.5, shrink never wrap) */
+	position: relative;
+	bottom: auto;
 	top: auto;
 	left: 0;
 	width: 100%;
-	margin: 0;
+	margin: .35rem 0 0;
 	font-size: .8rem;
 	font-weight: bold;
+	font-family: 'DejaVu Sans Condensed', 'RobotoRegular', 'Droid Sans', sans-serif;
 	color: orange;
 	text-align: center;
+	white-space: nowrap;	/* 1.2.8i: one line, pair-fitted with the heading */
 	opacity: .7;
 	z-index: 11;
 }
@@ -327,8 +358,17 @@ a {
 	z-index: 15;
 	border-radius: 0.5rem;
 	transition: width .1s ease-out;
-	overflow: hidden;
-	height: 22rem;
+	/* 1.2.8g: clip, not hidden — overflow:hidden is still a scroll
+	   container for programmatic scroll-into-view, so focusing a
+	   toggle near the panel's clip scrolled #controls itself: the
+	   header slid under the top edge (Litty's top-clipping) and
+	   nothing but a reload could bring it back. clip = unscrollable. */
+	overflow: clip;
+	/* 1.2.8f: 22rem clipped the tab's own content — header (1.8rem)
+	   + the 20.5rem list box + padding overshoot it (measured 11px
+	   cut at 96dpi: scrollbar end + last row under the panel edge;
+	   Ed's 20-Nov field round) */
+	height: 23rem;
 }
 /* remove paragraph top margin
 #controls p {
@@ -463,11 +503,22 @@ a {
 @media screen and (resolution: 192dpi) {
 	#controls {	left: calc(50vw - 10rem); }
 }
-@media screen and (resolution: 192dpi) and (orientation: landscape) {
+@media screen and (resolution:192dpi) and (orientation: landscape) {
 	#controls.opened {
 		min-height: calc(100vh - 2rem);
 		width: calc(100vw - 2rem);
 		left: 1rem;
+	}
+	/* 1.2.8g: the tall panel left the list capped at 20.5rem with
+	   empty blue below it (Litty's answer1, 20-Nov: "the former" —
+	   panel much taller than the list) — stretch the tab and its
+	   list to fill the panel */
+	#controls > div { top: .5rem; bottom: .5rem; }
+	#controls > div.selected { display: flex; flex-direction: column; }
+	#controls > div.selected > div {
+		flex: 1 1 auto;
+		min-height: 0;
+		max-height: none;
 	}
 }
 /* date setting dialogs */
