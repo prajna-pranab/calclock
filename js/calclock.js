@@ -267,6 +267,34 @@
  * 										each day's string. Litty's point-4 justify escape
  * 										retired (shrink is the room-maker); one-line made
  * 										explicit via nowrap. byte-nudge 1.2.8t.
+ * version 1.2.8w: 29-Nov — Litty's msg:200 (standard-mode laptop QC:
+ * 										the Greg sub heading "going off centre underneath the
+ * 										centred ucc heading in the standard (non lite) mode";
+ * 										"both headings are very small when all rings are
+ * 										showing"): (a) the sub's worst-case width was measured
+ * 										at the footer CSS base but scaled as if at its fitted
+ * 										want — it fell under the readable bar and took the
+ * 										corridor shove off frame centre (reproduced headless:
+ * 										heading centred +1.5px vs sub −48…−62px at 720–800px
+ * 										boxes with the day table on); fit sizes now derive
+ * 										from the worst width at its measurement base (the
+ * 										heading's arithmetic is unchanged); (b) the sub is
+ * 										MIRRORED onto the heading's placed centre through the
+ * 										shrink branch too (1.2.8q's "mirrored into the heading
+ * 										area" made whole) and its fence test sees the
+ * 										want-height band (the base-height line box grazed the
+ * 										skip row by a few px and the fence deepened the shove);
+ * 										(c) "very small" root-caused to the day-table fence:
+ * 										the 65% column line sits LEFT of the table's
+ * 										right-aligned text on wide boxes, so the worst-case
+ * 										fit shrank the pair into the symmetric band for text
+ * 										that was never there — the fence now sits at the
+ * 										table's year-worst TEXT edge where that leaves more
+ * 										room, never less (10px → 17px heading at a 758px box;
+ * 										phones unchanged; ring toggles never entered the fit —
+ * 										measured zero effect). Sizes stay one-per-state
+ * 										(year-worst scan), base at most, shrink never wrap.
+ * 										byte-nudge 1.2.8w.
  * version 1.2.8v: 28-Nov — Litty's Lite QC (msg:198: the Smeg date
  * 										sub heading is "going off to the right hand side, half
  * 										outside the APP frame" in Lite; "let's just make it so
@@ -462,7 +490,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.8v',
+	const VERSION = '1.2.8w',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
@@ -1181,28 +1209,50 @@
 		return '(' + parts.join(' · ') + ')';
 	};
 
+	// day-table strings (1.2.8w: extracted from drawCalendar so the fit
+	// can measure the table's year-worst TEXT edge — the heading area
+	// now stops at the table's visible text where that leaves more room
+	// than the 65% column line, never less)
+	const tableStrs = today => {
+		const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+		const deekDays = ["Ones", "Twos", "Threes", "Fours", "Fives",
+			"Sixes", "Sevens", "Eights", "Nines", "Tens"];
+		return [
+			`Great Year Day No: ${commafy(today.days)}`,
+			`Day Name: ${today.intercal ? today.intercal + ' day' :
+				`${deekDays[(today.day + 9) % 10]}day/${planetDay(today.deekDay)}`}`,
+			`Moon: ${today.moonSymbol} ${today.moon}`,
+			`Day of Year No: ${today.doy}`,
+			`${weekDays[today.jDate.getDay()]} ${today.jDate.getDate()} ` +
+				`${MONTHS[today.jDate.getMonth()]} ${today.jDate.getFullYear()}`
+		];
+	};
+
 	// worst-case line widths for the current format (1.2.8u): the fit
 	// sizes to the year's widest line so ONE size holds across
 	// day-skips (1.2.8t's rule) while every line frame-centres — real
 	// UCCDate strings (intercalary forms included), cached per
 	// settings + base fonts
 	let worstCache = null;
-	const worstWidths = (opt, hbase, fbase) => {
+	const worstWidths = (opt, hbase, fbase, tbase) => {
 		const sig = [opt.dateFmt, opt.headingDays, opt.uccYear,
 			opt.gregFooter, opt.gregDay, opt.gregYear,
-			hbase, fbase].join(',');
+			hbase, fbase, tbase].join(',');
 		if (worstCache && worstCache.sig === sig) return worstCache;
 		const hEl = Id('dateHeading'), fEl = Id('dateFooter');
-		let hw = 0, fw = 0;
+		const tEl = Id('dataTr');
+		let hw = 0, fw = 0, tw = 0;
 		const y0 = currentDate.utcDate.getUTCFullYear();
 		let t = new UCCDate(Date.UTC(y0, 0, 1));
 		for (let i = 0; i < 367; i++) {
 			hw = Math.max(hw, textW(hEl, hbase, headStr(t, opt)));
 			if (opt.dateHead && opt.gregFooter)
 				fw = Math.max(fw, textW(fEl, fbase, footStr(t, opt)));
+			for (const s of tableStrs(t))
+				tw = Math.max(tw, textW(tEl, tbase, s));
 			t = new UCCDate(t.utcDate.getTime() + 86400000);
 		}
-		worstCache = { sig, hw, fw };
+		worstCache = { sig, hw, fw, tw };
 		return worstCache;
 	};
 
@@ -1239,8 +1289,9 @@
 			const W = box.clientWidth;
 			const bx = box.getBoundingClientRect().left;
 			const by = box.getBoundingClientRect().top;
-			const Rc = dataOn ? Math.round(W * 0.65) : W; // day-table edge
 			const base = parseFloat(getComputedStyle(h).fontSize);
+			const fbase = parseFloat(getComputedStyle(f).fontSize);
+			const tbase = parseFloat(getComputedStyle(Id('dataTr')).fontSize);
 			const fShown = f.style.display !== 'none';
 			// one-line base heights, before any shrink
 			const bh = h.offsetHeight;
@@ -1268,8 +1319,16 @@
 				return L;
 			};
 			const opt = used || currOptions();
-			const ww = worstWidths(opt, base,
-				parseFloat(getComputedStyle(f).fontSize));
+			const ww = worstWidths(opt, base, fbase, tbase);
+			// 1.2.8w (Litty msg:200: "both headings are very small when
+			// all rings are showing"): the day-table fence sits at the
+			// table's year-worst TEXT edge where the right-aligned text
+			// leaves MORE room than its 65% column line, never less —
+			// the headings grow into the table's empty left margin and
+			// can no longer reach its visible text
+			const Rc = dataOn ? Math.round(Math.max(W * 0.65,
+				Id('dataTr').getBoundingClientRect().right - bx - ww.tw))
+				: W; // day-table edge
 			// place one line (1.2.8u): ONE size per state — fitted to
 			// the year's worst-case line so skipping days never
 			// resizes (1.2.8t's rule); frame-centred whenever the
@@ -1277,27 +1336,42 @@
 			// msg:194), else corridor-centred; the box HUGS the text
 			// so centred nowrap overflow (which spills RIGHT-ONLY,
 			// LTR) can never reach the day table (his msg:193)
-			const place = (el, top, bot, wantPx, minPx, sworst) => {
+			const place = (el, top, bot, wantPx, minPx, sworst, sbase,
+					centreX, mirror) => {
 				if (!el.textContent || el.style.display === 'none' ||
 					!wantPx || !W) return;
 				const L = fence(top, bot);
 				const lo = L + pad, hi = Rc - pad;
 				const area = Math.max(40, hi - lo);
 				sworst = sworst || 1;
+				sbase = sbase || wantPx;
 				const bar = Math.min(10, wantPx);
+				// 1.2.8w (Litty msg:200 — the sub riding off centre under
+				// the centred heading): sizes come from the year's WORST
+				// width measured at sbase. The old want-scaled formula
+				// measured the sub's worst at the footer base but scaled
+				// it as if at its fitted want — it fell under the
+				// readable bar and took the corridor shove off frame
+				// centre. For the heading (sbase = want = base) the
+				// arithmetic is unchanged.
+				const fit = band => Math.floor(band * sbase / sworst);
 				const pxA = Math.min(wantPx, Math.max(minPx,
-					Math.floor(wantPx *
-						(2 * Math.min(W / 2 - lo, hi - W / 2)) / sworst)));
+					fit(2 * Math.min(centreX - lo, hi - centreX))));
 				let px, left;
 				if (pxA >= bar) {
 					// exact frame centre (base at most)
 					px = pxA;
-					left = W / 2 - textW(el, px) / 2;
+					left = centreX - textW(el, px) / 2;
+				} else if (mirror) {
+					// 1.2.8q "mirrored into the heading area" made whole
+					// (msg:200): the pair never splits — the sub keeps
+					// the heading's centre through the shrink branch too
+					px = Math.min(wantPx, Math.max(minPx, fit(area)));
+					left = centreX - textW(el, px) / 2;
 				} else {
 					// frame centring would need unreadable text — keep
 					// the size honest and centre in the corridor
-					px = Math.min(wantPx, Math.max(minPx,
-						Math.floor(wantPx * area / sworst)));
+					px = Math.min(wantPx, Math.max(minPx, fit(area)));
 					left = lo + (area - textW(el, px)) / 2;
 				}
 				const tw = Math.ceil(textW(el, px));
@@ -1307,19 +1381,28 @@
 				el.style.width = tw + 'px';
 				el.style.textAlign = 'center';
 			};
-			place(h, h.offsetTop, h.offsetTop + bh, base, 6, ww.hw);
+			place(h, h.offsetTop, h.offsetTop + bh, base, 6, ww.hw,
+				base, W / 2);
 			// Greg sub heading (1.2.8q, Prajna 23-Nov): smaller and
 			// directly under the UCÇ heading — the old 1/1.5
-			// proportion (fitted UCÇ ÷ 1.5), shrink-never-wrap in its
-			// own corridor
+			// proportion (fitted UCÇ ÷ 1.5), shrink-never-wrap, MIRRORED
+			// onto the heading's placed centre (1.2.8w, his msg:200)
 			if (fShown) {
 				const hpx = parseFloat(h.style.fontSize) || base;
-				place(f, h.offsetTop + bh + 2,
-					h.offsetTop + bh + 2 + bf,
-					// 1.2.8v (Litty msg:198): never larger than the
-					// heading — the 8px floor must not beat a tiny fit
-					Math.min(hpx, Math.max(8, Math.floor(hpx / 1.5))),
-					6, ww.fw);
+				// 1.2.8v (Litty msg:198): never larger than the
+				// heading — the 8px floor must not beat a tiny fit
+				const want = Math.min(hpx,
+					Math.max(8, Math.floor(hpx / 1.5)));
+				const fTop = h.offsetTop + bh + 2;
+				// 1.2.8w: the fence test sees the sub's WANT-height band
+				// — its base-height line box grazed the skip row by a
+				// few px and the fence helped shove it off centre (the
+				// fitted text never reaches the buttons)
+				place(f, fTop, fTop + Math.ceil(bf * want / fbase),
+					want, 6, ww.fw, fbase,
+					parseFloat(h.style.marginLeft) +
+						parseFloat(h.style.width) / 2,
+					true);
 			}
 			// heading AREA (his point 1): bands hug what's actually
 			// there — the band includes the Greg line and the graphic
