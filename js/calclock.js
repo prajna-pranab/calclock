@@ -6,6 +6,14 @@
  * by Swami Prajna Pranab with input from Litmus A Freeman, code review and assistance from Claude AI
  * 1st version: Leo 13,517
  *
+ * version 1.2.9: 30-Nov				 -- THE RELEASE (Prajna's recipe:
+ * 										bump to the new release version,
+ * 										release on github + changelog,
+ * 										upload to ucc.zone) — folds in the
+ * 										1.2.8a–w pre-release series (his QC
+ * 										nod: "other than that it gets my
+ * 										nod"); next pre-release iterations =
+ * 										1.2.9a+; next release = 1.3.0.
  * version 1.2.8: 30 Scorpio♏ 13527	 -- Tweak's label standardisation
  										(his 19-Nov spec via Prajna): Show menu
  										renames — "Date Heading" → "UCÇ Date
@@ -490,7 +498,7 @@
  */
 'use strict';
 {
-	const VERSION = '1.2.8w',
+	const VERSION = '1.2.9',
 			DEG_PER_YR = 360 / 24000,	// fraction of a degree per year discounting precession
 			CIRC = 2 * Math.PI,			// 360deg in radians
 			MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May',
